@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Clone - Multiplayer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #075e54, #128c7e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Login Screen */
+        #loginScreen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .logo {
+            color: #25D366;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .logo h1 {
+            color: #075e54;
+            margin-top: 10px;
+            font-size: 32px;
+        }
+
+        .logo .subtitle {
+            color: #666;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        #loginForm {
+            width: 100%;
+            max-width: 350px;
+            margin-top: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        input:focus, select:focus {
+            border-color: #25D366;
+            outline: none;
+        }
+
+        button {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            transition: background 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        button:hover {
+            background: #128c7e;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .connection-status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .status-connected {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-disconnected {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        /* Chat Screen */
+        #chatScreen {
+            display: none;
+            width: 100%;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 35%;
+            background: #f0f2f5;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-header {
+            padding: 15px;
+            background: #f0f2f5;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avatar {
+            width: 45px;
+            height: 45px;
+            background: #25D366;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .user-details h3 {
+            font-size: 16px;
+            color: #111;
+        }
+
+        .user-details .status {
+            font-size: 12px;
+            color: #25D366;
+        }
+
+        .sidebar-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #54656f;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+
+        .action-btn:hover {
+            background: #e6e6e6;
+        }
+
+        .search-box {
+            padding: 15px;
+            background: #f0f2f5;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 20px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .contacts-section {
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-header {
+            padding: 15px;
+            color: #667781;
+            font-size: 14px;
+            font-weight: 600;
+            border-bottom: 1px solid #eee;
+            background: #f0f2f5;
+        }
+
+        .contacts-list {
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .contact {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .contact:hover {
+            background: #e6e6e6;
+        }
+
+        .contact.active {
+            background: #d5f4e6;
+        }
+
+        .contact-avatar {
+            width: 45px;
+            height: 45px;
+            background: #128c7e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            margin-right: 12px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .contact-info {
+            flex: 1;
+        }
+
+        .contact-name {
+            font-weight: 600;
+            color: #111;
+            font-size: 15px;
+        }
+
+        .last-message {
+            font-size: 13px;
+            color: #667781;
+            margin-top: 3px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #667781;
+            margin-top: 5px;
+        }
+
+        .unread-badge {
+            background: #25D366;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 15px;
+            background: #f0f2f5;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .chat-header-info {
+            flex: 1;
+        }
+
+        .chat-contact-name {
+            font-weight: 600;
+            color: #111;
+            font-size: 16px;
+        }
+
+        .chat-contact-status {
+            font-size: 13px;
+            color: #667781;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #efeae2;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" opacity="0.05"><path d="M0,0 L100,100 M100,0 L0,100"/></svg>');
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message-group {
+            margin-bottom: 20px;
+        }
+
+        .date-divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .date-divider span {
+            background: #e1f5e1;
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #075e54;
+        }
+
+        .message {
+            margin-bottom: 8px;
+            display: flex;
+            max-width: 70%;
+        }
+
+        .message.sent {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .message-content {
+            padding: 8px 12px;
+            border-radius: 8px;
+            background: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .message.sent .message-content {
+            background: #d9fdd3;
+            border-top-right-radius: 0;
+        }
+
+        .message.received .message-content {
+            background: white;
+            border-top-left-radius: 0;
+        }
+
+        .message-text {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #667781;
+            margin-top: 5px;
+            text-align: right;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 5px;
+        }
+
+        .message-time i {
+            font-size: 14px;
+        }
+
+        .typing-indicator {
+            padding: 5px 15px;
+            font-style: italic;
+            color: #25D366;
+            font-size: 14px;
+            min-height: 20px;
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: #f0f2f5;
+            border-top: 1px solid #ddd;
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 15px;
+            background: white;
+        }
+
+        .send-btn {
+            background: #25D366;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.3s;
+        }
+
+        .send-btn:hover {
+            background: #128c7e;
+        }
+
+        .send-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .empty-chat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            color: #667781;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .empty-chat i {
+            font-size: 80px;
+            color: #25D366;
+            margin-bottom: 20px;
+        }
+
+        .empty-chat h2 {
+            margin-bottom: 10px;
+            color: #075e54;
+        }
+
+        /* Online Users Panel */
+        .online-users {
+            background: white;
+            width: 25%;
+            border-left: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .online-header {
+            padding: 20px;
+            background: #f0f2f5;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .online-header h3 {
+            color: #075e54;
+            font-size: 16px;
+        }
+
+        .online-count {
+            color: #25D366;
+            font-weight: bold;
+        }
+
+        .users-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .online-user {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #f0f2f5;
+            cursor: pointer;
+        }
+
+        .online-user:hover {
+            background: #f5f5f5;
+        }
+
+        .online-user .avatar {
+            width: 40px;
+            height: 40px;
+            font-size: 16px;
+        }
+
+        .online-user-info {
+            margin-left: 10px;
+            flex: 1;
+        }
+
+        .online-user-name {
+            font-weight: 600;
+            color: #111;
+        }
+
+        .online-user-id {
+            font-size: 12px;
+            color: #667781;
+        }
+
+        .online-indicator {
+            width: 8px;
+            height: 8px;
+            background: #25D366;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                height: 100vh;
+                border-radius: 0;
+            }
+            
+            .sidebar {
+                width: 100%;
+            }
+            
+            .chat-area {
+                display: none;
+            }
+            
+            .chat-area.active {
+                display: flex;
+            }
+            
+            .online-users {
+                display: none;
+            }
+            
+            .sidebar.hidden {
+                display: none;
+            }
+            
+            .back-btn {
+                display: block;
+                background: none;
+                border: none;
+                font-size: 20px;
+                color: #075e54;
+                cursor: pointer;
+                margin-right: 10px;
+            }
+        }
+
+        /* Status Koneksi */
+        #connectionStatus {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            z-index: 1000;
+            display: none;
+        }
+
+        .status-online {
+            background: #25D366;
+            color: white;
+        }
+
+        .status-offline {
+            background: #ff4444;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Status Koneksi -->
+    <div id="connectionStatus" class="status-offline">
+        <i class="fas fa-wifi"></i> <span id="statusText">Menyambung...</span>
+    </div>
+
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen">
+            <div class="logo">
+                <i class="fab fa-whatsapp"></i>
+                <h1>WhatsApp Multiplayer</h1>
+                <div class="subtitle">Chat Real-time Antar HP/Browser</div>
+            </div>
+            
+            <div id="loginForm">
+                <div class="form-group">
+                    <label for="username"><i class="fas fa-user"></i> Nama Anda</label>
+                    <input type="text" id="username" placeholder="Masukkan nama Anda" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="userId"><i class="fas fa-id-card"></i> ID User (Unik)</label>
+                    <input type="text" id="userId" placeholder="Contoh: user123, john, dll" required>
+                    <small style="color: #666; font-size: 12px;">*ID ini akan digunakan orang lain untuk chat dengan Anda</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="serverUrl"><i class="fas fa-server"></i> Server URL</label>
+                    <select id="serverUrl">
+                        <option value="wss://free.blr2.piesocket.com/v3/1?api_key=NqiwvDK2yOee6HkU6mWrO2xgw4FSb76jvyWENYQJ&notify_self=1">Server Publik (Gratis)</option>
+                        <option value="ws://localhost:8080">Localhost (Untuk Testing)</option>
+                    </select>
+                    <small style="color: #666; font-size: 12px;">*Pilih server untuk koneksi</small>
+                </div>
+                
+                <button type="button" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Masuk ke Chat
+                </button>
+                
+                <div class="connection-status" id="connectionStatusLogin">
+                    <i class="fas fa-spinner fa-spin"></i> Menghubungkan ke server...
+                </div>
+            </div>
+            
+            <div style="margin-top: 30px; padding: 15px; background: #f8f9fa; border-radius: 8px; max-width: 500px;">
+                <h4 style="color: #075e54; margin-bottom: 10px;"><i class="fas fa-info-circle"></i> Cara Multiplayer:</h4>
+                <ol style="text-align: left; color: #666; font-size: 14px; padding-left: 20px;">
+                    <li>Buka halaman ini di HP/Browser lain</li>
+                    <li>Login dengan nama dan ID yang BERBEDA</li>
+                    <li>Lihat user online di panel kanan</li>
+                    <li>Klik user untuk memulai chat</li>
+                    <li>Kirim pesan dan lihat di HP lain secara real-time!</li>
+                </ol>
+            </div>
+        </div>
+
+        <!-- Chat Screen -->
+        <div id="chatScreen">
+            <!-- Sidebar Kontak -->
+            <div class="sidebar" id="sidebar">
+                <div class="user-header">
+                    <div class="user-info">
+                        <div class="avatar" id="userAvatar">U</div>
+                        <div class="user-details">
+                            <h3 id="userName">User</h3>
+                            <div class="status" id="userStatus">Online</div>
+                        </div>
+                    </div>
+                    <div class="sidebar-actions">
+                        <button class="action-btn" title="Refresh Kontak" onclick="refreshOnlineUsers()">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                        <button class="action-btn" title="Keluar" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="searchContact" placeholder="Cari atau mulai chat baru...">
+                </div>
+
+                <div class="contacts-section">
+                    <div class="section-header">
+                        <i class="fas fa-comments"></i> Percakapan
+                    </div>
+                    <div class="contacts-list" id="contactsList">
+                        <!-- Daftar kontak akan muncul di sini -->
+                        <div class="empty-chat" style="padding: 20px;">
+                            <i class="fas fa-comment-slash"></i>
+                            <p>Belum ada percakapan</p>
+                            <p style="font-size: 12px; margin-top: 10px;">Pilih user online untuk memulai chat</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Chat -->
+            <div class="chat-area" id="chatArea">
+                <div class="chat-header" id="chatHeader">
+                    <button class="back-btn" id="backBtn" style="display: none;">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div class="contact-avatar" id="chatContactAvatar">?</div>
+                    <div class="chat-header-info">
+                        <div class="chat-contact-name" id="chatContactName">Pilih Konta
