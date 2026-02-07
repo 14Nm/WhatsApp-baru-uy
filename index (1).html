@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tebak Angka Multiplayer Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2980 0%, #26d0ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            padding: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .game-area {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .sidebar {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Menu Utama */
+        .menu-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        @media (max-width: 480px) {
+            .menu-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .menu-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 25px;
+            border-radius: 15px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .menu-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .menu-btn i {
+            font-size: 2.5rem;
+        }
+        
+        /* Room Code Display */
+        .room-code-display {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            margin: 30px 0;
+            border: 3px dashed #667eea;
+        }
+        
+        .room-code {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 15px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .qr-container {
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            display: inline-block;
+        }
+        
+        /* Player Cards */
+        .players-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .player-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .player-card.active {
+            border: 3px solid #10b981;
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+        
+        .player-card.winner {
+            border: 3px solid #f59e0b;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        }
+        
+        .player-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .player-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .player-status {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .status-waiting { background: #fbbf24; color: #78350f; }
+        .status-playing { background: #10b981; color: white; }
+        .status-winner { background: #f59e0b; color: #78350f; }
+        
+        /* Timer */
+        .timer {
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            color: #ef4444;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        /* Guess Input */
+        .guess-input-container {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+        
+        .guess-input {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .guess-input input {
+            flex: 1;
+            padding: 18px;
+            font-size: 1.2rem;
+            border: 3px solid #e5e7eb;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .guess-input input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        .guess-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0 40px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .guess-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .guess-btn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+        
+        /* Result Display */
+        .result-display {
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            text-align: center;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .result-correct {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+        }
+        
+        .result-high {
+            background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+            color: white;
+        }
+        
+        .result-low {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            color: white;
+        }
+        
+        /* Score Board */
+        .score-board {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .score-item:hover {
+            transform: translateX(5px);
+            background: #e5e7eb;
+        }
+        
+        /* Chat Box */
+        .chat-box {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            height: 300px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .chat-message {
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 10px;
+            max-width: 80%;
+            animation: slideIn 0.3s;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .message-self {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 2px;
+        }
+        
+        .message-other {
+            background: #e5e7eb;
+            color: #333;
+            border-bottom-left-radius: 2px;
+        }
+        
+        .chat-input-container {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        /* Buttons */
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+            color: white;
+        }
+        
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        /* History */
+        .history-box {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            padding: 12px;
+            margin: 8px 0;
+            border-radius: 8px;
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            animation: slideIn 0.3s;
+        }
+        
+        /* Winner Overlay */
+        .winner-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 0.5s;
+        }
+        
+        .winner-card {
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            padding: 50px;
+            border-radius: 25px;
+            text-align: center;
+            max-width: 600px;
+            width: 90%;
+            animation: pulse 2s infinite;
+        }
+        
+        .winner-trophy {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: bounce 1s infinite alternate;
+        }
+        
+        @keyframes bounce {
+            from { transform: translateY(0); }
+            to { transform: translateY(-20px); }
+        }
+        
+        .winner-name {
+            font-size: 3.5rem;
+            color: #d63031;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Input Groups */
+        .input-group {
+            margin: 20px 0;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+        
+        /* Sound Controls */
+        .sound-controls {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+        
+        .sound-btn {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: #667eea;
+            color: white;
+            cursor: pointer;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Library -->
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <!-- Sound Controls -->
+    <div class="sound-controls">
+        <button id="soundToggle" class="sound-btn">
+            <i class="fas fa-volume-up"></i>
+        </button>
+        <button id="musicToggle" class="sound-btn">
+            <i class="fas fa-music"></i>
+        </button>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1><i class="fas fa-gamepad"></i> Tebak Angka Pro</h1>
+            <p class="subtitle">Multiplayer dengan Fitur Lengkap!</p>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left: Game Area -->
+            <div class="game-area">
+                <!-- Screen 1: Menu Utama -->
+                <div id="screen1" class="screen active">
+                    <h2 style="text-align: center; margin-bottom: 30px;">Pilih Mode Permainan</h2>
+                    
+                    <div class="menu-buttons">
+                        <button id="btnCreateRoom" class="menu-btn">
+                            <i class="fas fa-plus-circle"></i>
+                            <span>Buat Room Baru</span>
+                            <small>Jadi host dan undang teman</small>
+                        </button>
+                        
+                        <button id="btnJoinRoom" class="menu-btn">
+                            <i class="fas fa-user-plus"></i>
+                            <span>Gabung Room</span>
+                            <small>Masuk dengan kode room</small>
+                        </button>
+                        
+                        <button id="btnSinglePlayer" class="menu-btn">
+                            <i class="fas fa-user"></i>
+                            <span>Single Player</span>
+                            <small>Lawan komputer</small>
+                        </button>
+                        
+                        <button id="btnLeaderboard" class="menu-btn">
+                            <i class="fas fa-trophy"></i>
+                            <span>Leaderboard</span>
+                            <small>Lihat ranking pemain</small>
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 30px; color: #666;">
+                        <p>🔥 Fitur: Timer • Chat • Skor • Sound Effects • History</p>
+                    </div>
+                </div>
+                
+                <!-- Screen 2: Buat Room -->
+                <div id="screen2" class="screen">
+                    <h2><i class="fas fa-home"></i> Buat Room Baru</h2>
+                    
+                    <div class="room-code-display">
+                        <h3>Kode Room Kamu:</h3>
+                        <div class="room-code" id="roomCodeDisplay">----</div>
+                        <p>Bagikan kode ini ke temanmu!</p>
+                        
+                        <div class="qr-container">
+                            <p>Scan QR Code untuk bergabung:</p>
+                            <canvas id="qrCodeCanvas"></canvas>
+                        </div>
+                    </div>
+                    
+                    <div class="players-container" id="playersContainer">
+                        <!-- Player cards will be inserted here -->
+                    </div>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <button id="btnStartGame" class="btn btn-success" disabled>
+                            <i class="fas fa-play"></i> Mulai Game
+                        </button>
+                        <button id="btnBack1" class="btn btn-danger">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Screen 3: Gabung Room -->
+                <div id="screen3" class="screen">
+                    <h2><i class="fas fa-sign-in-alt"></i> Gabung Room</h2>
+                    
+                    <div class="input-group">
+                        <label for="inputJoinCode"><i class="fas fa-key"></i> Kode Room</label>
+                        <input type="text" id="inputJoinCode" placeholder="Masukkan 4 digit kode room" maxlength="4" style="text-transform: uppercase;">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="inputPlayerName"><i class="fas fa-user"></i> Nama Pemain</label>
+                        <input type="text" id="inputPlayerName" placeholder="Masukkan nama kamu" value="Player">
+                    </div>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <button id="btnConfirmJoin" class="btn btn-success">
+                            <i class="fas fa-sign-in-alt"></i> Gabung Sekarang
+                        </button>
+                        <button id="btnBack2" class="btn btn-danger">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Screen 4: Game -->
+                <div id="screen4" class="screen">
+                    <h2 id="gameTitle">Game Room: ----</h2>
+                    
+                    <!-- Timer -->
+                    <div class="timer" id="game
